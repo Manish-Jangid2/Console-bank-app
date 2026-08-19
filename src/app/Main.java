@@ -100,7 +100,7 @@ public class Main {
     private static void statements(Scanner sc, BankService bankService) {
         System.out.println("Account number : ");
         String accountNumber = sc.nextLine().trim();
-        bankService.getStatement(account).forEach(t -> {
+        bankService.getStatement(accountNumber).forEach(t -> {
             System.out.println(t.getTimeStamps() + " | " + t.getType() + " | " + t.getAmount() + " | " + t.getNote());
         });
     }
