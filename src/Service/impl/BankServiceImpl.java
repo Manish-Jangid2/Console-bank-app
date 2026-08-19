@@ -46,17 +46,17 @@ public class BankServiceImpl implements BankService {
     public String openAccount(String name, String email, String accountType) {
         validateName.validate((name));
         validateEmail.validate(email);
-        validateEmail.validate(accountType);
+        validateType.validate(accountType);
 
         String customerId = UUID.randomUUID().toString();
 
-        Customer c = new Customer(email, customerId, name);
+        Customer c = new Customer(customerId, name, email);
         customerRepo.save(c);
         // String accountNumber = UUID.randomUUID().toString();
         String accountNumber = getAccountNumber();
 
         // save
-        Account account = new Account(accountNumber, accountType,0.0, customerId);
+        Account account = new Account(accountNumber, customerId, 0.0, accountType);
         AccountRepo.save(account);
         return accountNumber;
 
@@ -96,7 +96,7 @@ public class BankServiceImpl implements BankService {
         validatePositiveamount.validate(amount);
         Account account = accountRepo.findByNumber(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException("Account not found : "+accountNumber));
-        if(account.getBalance() < 0) {
+        if(account.getBalance() < amount) {
             throw new InsufficientFundException("Insufficient bank balance");
         }
         account.setBalance(account.getBalance() - amount);
@@ -116,13 +116,17 @@ public class BankServiceImpl implements BankService {
         Account to = accountRepo.findByNumber(toAcc)
                 .orElseThrow(() -> new AccountNotFoundException("Account not found " +toAcc));
 
+        if(from.getBalance() < amount) {
+            throw new InsufficientFundException("Insufficient bank balance");
+        }
+
         from.setBalance(from.getBalance() - amount);
         to.setBalance(to.getBalance() + amount);
 
-        Transactions fromTransaction = new Transactions(from.getAccountNumber(), amount, UUID.randomUUID().toString(), "note", LocalDateTime.now(), Type.Transaction_out);
+        Transactions fromTransaction = new Transactions(from.getAccountNumber(), amount, UUID.randomUUID().toString(), note, LocalDateTime.now(), Type.Transaction_out);
         transactionRepo.add(fromTransaction);
 
-        Transactions toTransaction = new Transactions(to.getAccountNumber(), amount, UUID.randomUUID().toString(), "note", LocalDateTime.now(), Type.Transaction_IN);
+        Transactions toTransaction = new Transactions(to.getAccountNumber(), amount, UUID.randomUUID().toString(), note, LocalDateTime.now(), Type.Transaction_IN);
         transactionRepo.add(toTransaction);
     }
 

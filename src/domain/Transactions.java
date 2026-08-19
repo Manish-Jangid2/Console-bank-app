@@ -19,7 +19,12 @@ public class Transactions {
     }
 
     public Transactions(String accountNumber, double amount, String string, String note, LocalDateTime now, Type type) {
-
+        this.id = string;
+        this.accountNumber = accountNumber;
+        this.amount = amount;
+        this.note = note;
+        this.timeStamps = now;
+        this.type = type;
     }
     
 

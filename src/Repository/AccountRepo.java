@@ -26,7 +26,7 @@ public class AccountRepo {
             if (a.getCustomerId().equals(customerId)) {
                 result.add(a);
             }
-            return result;
         }
+        return result;
     }
 }
